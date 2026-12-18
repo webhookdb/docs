@@ -19,6 +19,30 @@ is that, rather than have to design and implement redundant features like scoped
 you can use the security capabilities of your database. Similar to how API2SQL allows arbitrary querying
 of replicated API data, API2SQL allows arbitrary security mechanisms to be placed on top of it too.
 
+## Revoking default access
+
+If you are running a database with multiple organizations,
+you don't want them being able to reach your default database and see metadata tables.
+
+Run this once, before or after you set up WebhookDB.
+Connect to your database using whatever your DATABASE_URL is
+(and swap 'myapp' for whatever your application database is):
+
+```
+REVOKE CONNECT ON DATABASE myapp FROM PUBLIC;
+GRANT CONNECT ON DATABASE myapp TO CURRENT_USER;
+```
+
+You can also run a Rake task in your production environment:
+
+```
+$ rake db:revoke_public_connect
+```
+
+If any OTHER role needs to connect to this database
+(a separate admin tool, a teammate's personal role, etc.),
+you must GRANT CONNECT to it yourself after running these commands.
+
 ## Read-only users
 
 When self-hosting replicated data, you can create your own scoped, read-only database users
